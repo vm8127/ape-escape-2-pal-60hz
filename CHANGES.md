@@ -13,8 +13,6 @@ The game was written for 60 frames per second. For Europe, the code was changed 
 
 At 60Hz both have to go back to x.
 
-Two things need more than that to match the UK version in real time: the player's jump and the Monkey Climber clock. They are explained below.
-
 ## The changes
 
 | Section in the patch | Words | What it does |
@@ -23,20 +21,28 @@ Two things need more than that to match the UK version in real time: the player'
 | Movies: no extra frame step | 1 | The UK code stepped one kind of movie an extra time every 5th refresh |
 | Movies: 60Hz frame pacing | 10 | 30 fps movies use the normal pacing. The 25 fps logo and attract movies are held for one refresh in 12 |
 | Clocks | 8 | 60 frames per second and 3,600 per minute, instead of 50 and 3,000 |
-| Monkey Climber | 35 | See below |
-| Player jump and fall | 16 | See below |
+| Monkey Climber time limits | 8 | See below |
 | Other timing | 14 | Animation events, "every 5th frame" effects and the scanline budget |
 | Durations read from game data | 99 | `x * 50 / 60` becomes `x * 50 / 50`, which is exactly x |
 | Durations in code | about 570 | Set to the US values |
 | Speeds and rates | about 370 | Set to the US values, or × 1.2 becomes × 1 |
 
-### Player jump and fall
+### Monkey Climber time limits
 
-The US values jump 5% higher and, when running, 12% further than the UK version. So these are worked out from the UK values: speeds are divided by 1.2 and gravity by 1.44 (1.2 × 1.2). The start speeds and the "let go early" range were then fitted, because 60 small steps per second give a slightly different curve than 50 larger ones.
+Nine levels have a shorter time limit in the UK version, while the Japanese and US versions agree with each other. Eight of them are set to the Japanese value here (one is still open: `0048EC34`, 8,700 instead of 9,000).
 
-### Monkey Climber
+| Address | UK | Japan and US |
+|---|---|---|
+| `0048EC14` | 9,700 | 10,200 |
+| `0048EC54` | 8,200 | 8,400 |
+| `0048EC74` | 600 | 720 |
+| `0048EC94` | 2,000 | 2,400 |
+| `0048ECD4` | 5,100 | 5,400 |
+| `0048ECF4` | 8,700 | 9,000 |
+| `0048ED74` | 8,700 | 9,000 |
+| `0048EDB4` | 12,300 | 12,600 |
 
-This minigame counts frames and shows the count divided by 60, even in the UK version, which only runs 50 per second. A shown 2:00 therefore lasts 2:24 there. The patch keeps that: the time limit is multiplied by 1.2 while playing, and the clock, the clear time and the saved best time are converted back to UK counts. The table of time limits and the memory card format are not changed.
+The game divides these by 60 to show seconds, in every version.
 
 New code is placed over a library function that nothing in the game was found to use (`0036E2D8`).
 
@@ -54,18 +60,12 @@ Patched and unpatched copies were run side by side in PCSX2:
 |---|---|---|
 | Frames per second | 50 | 60 |
 | Running speed (game units per second) | 78.0 | 78.0 |
-| Long jump: height, time in the air | 13.94, 0.66 s | 13.94, 0.65 s |
-| Short jump: height, time in the air | 10.75, 0.58 s | 10.89, 0.58 s |
-| Double jump: height, time in the air | 25.9, 1.38 s | 26.2, 1.35 s |
-| Running jump: distance | 37.4 | 38.1 |
-| Falling 56 units | 0.56 s | 0.55 s |
-| Monkey Climber: warning, from 180 counts before it | 3.59 s | 3.59 s |
-| Monkey Climber: time up, from 60 counts before it | 1.20 s | 1.20 s |
-| Monkey Climber: clear time shown and best time saved | 00'38"7, 2324 | 00'38"7, 2324 |
+| Long jump: height, time in the air | 13.94, 0.66 s | 14.63, 0.62 s |
+| Short jump: height, time in the air | 10.75, 0.58 s | 11.76, 0.57 s |
+| Running jump: distance | 37.4 | 41.7 |
+| Monkey Climber, level with the 600 / 720 limit: clock at time up | 10.00 | 12.00 |
 | Music tempo in the first level | 1.000 | 1.000 |
 | Logo movie (25 fps) | 17.4 s | 17.4 s |
 | First story movie (30 fps) | 42.8 s | 42.7 s |
 
-For the Monkey Climber tests the counter was moved close to the limit, and the level was finished by moving the bananas, using a memory tool. One level was tested. Double jump height varies by about 1 unit with the moment of the second press.
-
-Not tested yet: later levels, bosses, minigames, timed challenges and the ending.
+All 78 player movement settings match the US version, and the jump matches the Japanese one too. The Monkey Climber test was started with a memory tool, and only that one changed limit was played out. Not tested yet: later levels, bosses, minigames, timed challenges and the ending.
