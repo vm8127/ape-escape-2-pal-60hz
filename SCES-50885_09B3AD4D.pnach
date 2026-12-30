@@ -53,6 +53,7 @@ patch=0,EE,0031E56C,word,24030E10
 
 // Monkey Climber: time limits as in the Japanese and US versions
 patch=0,EE,0048EC14,word,000027D8
+patch=0,EE,0048EC34,word,00002328
 patch=0,EE,0048EC54,word,000020D0
 patch=0,EE,0048EC74,word,000002D0
 patch=0,EE,0048EC94,word,00000960

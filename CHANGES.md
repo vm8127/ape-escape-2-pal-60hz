@@ -1,6 +1,6 @@
 # What this patch changes, and why
 
-The changes were found by comparing the program on the UK disc (SCES-50885) with the US disc (SLUS-20685), function by function. Each section below has a matching heading in the patch file.
+The changes were found by comparing the program on the UK disc (SCES-50885) with the US disc (SLUS-20685), function by function. The results were then checked against the original Japanese disc (SCPS-15025). Each section below has a matching heading in the patch file.
 
 ## The problem
 
@@ -21,19 +21,31 @@ At 60Hz both have to go back to x.
 | Movies: no extra frame step | 1 | The UK code stepped one kind of movie an extra time every 5th refresh |
 | Movies: 60Hz frame pacing | 10 | 30 fps movies use the normal pacing. The 25 fps logo and attract movies are held for one refresh in 12 |
 | Clocks | 8 | 60 frames per second and 3,600 per minute, instead of 50 and 3,000 |
-| Monkey Climber time limits | 8 | See below |
+| Monkey Climber | 9 | Time limits, see below |
 | Other timing | 14 | Animation events, "every 5th frame" effects and the scanline budget |
 | Durations read from game data | 99 | `x * 50 / 60` becomes `x * 50 / 50`, which is exactly x |
-| Durations in code | about 570 | Set to the US values |
-| Speeds and rates | about 370 | Set to the US values, or × 1.2 becomes × 1 |
+| Durations in code | about 570 | Set back to the 60Hz values |
+| Speeds and rates | about 370 | Set back to the 60Hz values, or × 1.2 becomes × 1 |
+
+### How a value was chosen
+
+1. If Japan and the US agree and only the UK differs, the UK value is treated as a side effect of the 50Hz conversion and the Japanese value is used.
+2. If the UK and Japan agree, that value stays. Changes that only the US version has are left out.
+
+665 of the values taken from the US program were compared with the Japanese one and are identical there. The few that differ, mostly display times changed for both Western versions, follow the UK version converted to 60Hz.
+
+### Jump
+
+The UK jump is about 5% lower than the one in the Japanese and US versions. The patch uses the original jump.
 
 ### Monkey Climber time limits
 
-Nine levels have a shorter time limit in the UK version, while the Japanese and US versions agree with each other. Eight of them are set to the Japanese value here (one is still open: `0048EC34`, 8,700 instead of 9,000).
+Nine levels have a shorter time limit in the UK version, while the Japanese and US versions agree with each other. They are set to the Japanese values.
 
 | Address | UK | Japan and US |
 |---|---|---|
 | `0048EC14` | 9,700 | 10,200 |
+| `0048EC34` | 8,700 | 9,000 |
 | `0048EC54` | 8,200 | 8,400 |
 | `0048EC74` | 600 | 720 |
 | `0048EC94` | 2,000 | 2,400 |
@@ -44,11 +56,13 @@ Nine levels have a shorter time limit in the UK version, while the Japanese and 
 
 The game divides these by 60 to show seconds, in every version.
 
+### New code
+
 New code is placed over a library function that nothing in the game was found to use (`0036E2D8`).
 
 ## What is not changed
 
-- **Difficulty.** Many US settings differ for balance, not speed. In those cases the UK value stays.
+- **Difficulty.** Many US settings differ for balance, not speed. In those cases the UK value stays, and Japan has the same one where it was checked.
 - **Music.** Its tempo does not depend on the refresh rate.
 - **The disc image.** The changes only exist in the emulator's memory.
 
@@ -68,4 +82,4 @@ Patched and unpatched copies were run side by side in PCSX2:
 | Logo movie (25 fps) | 17.4 s | 17.4 s |
 | First story movie (30 fps) | 42.8 s | 42.7 s |
 
-All 78 player movement settings match the US version, and the jump matches the Japanese one too. The Monkey Climber test was started with a memory tool, and only that one changed limit was played out. Not tested yet: later levels, bosses, minigames, timed challenges and the ending.
+The player movement settings match the Japanese and US versions. The Monkey Climber test was started with a memory tool, and only that one changed limit was played out. Not tested yet: later levels, bosses, minigames, timed challenges and the ending.
