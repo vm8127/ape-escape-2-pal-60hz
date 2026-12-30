@@ -38,6 +38,14 @@ At 60Hz both have to go back to x.
 
 The UK jump is about 5% lower than the one in the Japanese and US versions. The patch uses the original jump.
 
+### Stun Club spin
+
+Rotating the right stick with the Stun Club makes the player spin. Only the UK version multiplies the turning angle by an extra 1.1, probably as a partial 50Hz correction. Left in, the spin would be 10% too fast at 60Hz.
+
+| Address | UK | Patched | Japan and US |
+|---|---|---|---|
+| `005326F8` | 1.1 | 1.0 | no extra factor |
+
 ### Monkey Climber time limits
 
 Nine levels have a shorter time limit in the UK version, while the Japanese and US versions agree with each other. They are set to the Japanese values.
@@ -77,9 +85,10 @@ Patched and unpatched copies were run side by side in PCSX2:
 | Long jump: height, time in the air | 13.94, 0.66 s | 14.63, 0.62 s |
 | Short jump: height, time in the air | 10.75, 0.58 s | 11.76, 0.57 s |
 | Running jump: distance | 37.4 | 41.7 |
+| Stun Club spin, top turning speed | 27.5° per frame, 1,375° per second | 25° per frame, 1,500° per second |
 | Monkey Climber, level with the 600 / 720 limit: clock at time up | 10.00 | 12.00 |
 | Music tempo in the first level | 1.000 | 1.000 |
 | Logo movie (25 fps) | 17.4 s | 17.4 s |
 | First story movie (30 fps) | 42.8 s | 42.7 s |
 
-The player movement settings match the Japanese and US versions. The Monkey Climber test was started with a memory tool, and only that one changed limit was played out. Not tested yet: later levels, bosses, minigames, timed challenges and the ending.
+The player movement settings match the Japanese and US versions. The Stun Club was given to the player with a memory tool. Its patched speed is what the Japanese code works out to at 60Hz. The Monkey Climber test was started with a memory tool, and only that one changed limit was played out. Not tested yet: later levels, bosses, minigames, timed challenges and the ending.
